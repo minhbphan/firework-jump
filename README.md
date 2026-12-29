@@ -8,15 +8,15 @@ Open `index.html` in a modern browser. Keep the `assets` folder beside it.
 ## Controls
 - Left / Right arrows or A / D
 - On touch devices, use the left/right buttons or tap either side of the playfield.
-- Collect floating flames/sparks to refill the fuse.
+- Collect the fewer, floating flames/sparks to refill the fuse.
 - Avoid birds, airplanes, and UFOs.
+
+## Burst-and-fall gameplay
+Fuel drains quickly. While fuel remains, the rocket accelerates upward in a powerful burst. When the fuse empties, gravity takes over and the rocket falls. Collecting a spark restores fuel and starts another upward burst. The rocket is kept lower on the screen during ascent so more of the route ahead remains visible.
 
 ## Game modes
 - **Endless / Classic:** climb as high as possible.
 - **For Andrew:** reach 2,027 meters to unlock the New Year's message.
-
-## Gameplay
-The firework's upward speed is tied to its remaining fuse. Fuel drains continuously; collecting sparks refills it. At zero fuel, the rocket loses lift and falls. There are no platforms.
 
 ## Audio
 Music and sound effects have separate toggles. Browser autoplay policies prevent sound before a visitor's first interaction; audio starts on the first pointer or keyboard interaction, and the mode buttons also unlock it.

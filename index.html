@@ -67,7 +67,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
       <div class="panel">
         <img class="rocket" src="assets/firework.webp" alt="Cute little firework">
         <h1>Firework<br>Jump!</h1>
-        <p>A tiny firework. A very big sky.<br>Collect sparks, dodge trouble, and keep climbing!</p>
+        <p>A tiny firework. A very big sky.<br>Burst upward, fall back, and chase the next spark!</p>
         <div class="modebuttons">
           <button id="classicBtn" type="button">🌟 Endless / Classic</button>
           <button id="andrewBtn" type="button">💛 For Andrew — 2,027 m</button>
@@ -146,7 +146,7 @@ function addParticles(x,y,color,count=12,power=3){
  for(let i=0;i<count;i++){const angle=rand(0,Math.PI*2),speed=rand(.7,power);particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:rand(28,54),max:54,r:rand(2,4),color,gravity:.035})}
 }
 function spawnSpark(y,initial=false){
- const x=rand(34,W-34),r=rand(10,15);
+ const x=rand(38,W-38),r=rand(9,12);
  sparks.push({x,y,r,phase:rand(0,6),drift:rand(-.35,.35),taken:false,kind:Math.random()<.3?'star':'flame'});
 }
 function spawnObstacle(y){
@@ -158,7 +158,7 @@ function reset(which){
  mode=which;state='playing';world=0;altitude=0;fuel=100;spawnWorld=0;obstacleWorld=250;endingTimer=0;endingReason='';
  player={x:W/2,y:H*.70,vx:0,vy:0,tilt:0,anim:0,blink:0};
  sparks=[];obstacles=[];particles=[];
- for(let i=0;i<15;i++)spawnSpark(H-90-i*rand(48,63),true);
+ for(let i=0;i<7;i++)spawnSpark(H-95-i*rand(88,112),true);
  for(let i=0;i<4;i++)spawnObstacle(-180-i*260);
  startScreen.hidden=true;gameoverScreen.hidden=true;winScreen.hidden=true;hud.hidden=false;
  $('fuseFill').style.width='100%';$('score').textContent='0 m';
@@ -204,16 +204,22 @@ function update(dt){
  player.x+=player.vx*step;if(player.x<-24)player.x=W+24;if(player.x>W+24)player.x=-24;
  player.tilt+=(player.vx*.075-player.tilt)*.16;
  // Fuel controls thrust: a full fuse climbs quickly; an empty fuse can no longer lift the rocket.
- const thrustSpeed=.75+(fuel/100)*5.2;
- if(fuel>0){player.vy=-thrustSpeed;fuel=Math.max(0,fuel-.038*step)}
- else player.vy=Math.min(7,player.vy+.22*step);
+ // A strong fuel burst accelerates the rocket upward; once the fuse empties,
+ // gravity takes over and the rocket drops until another spark is collected.
+ if(fuel>0){
+  const thrust=0.20+(fuel/100)*0.34;
+  player.vy=Math.max(-8.2,player.vy-thrust*step);
+  fuel=Math.max(0,fuel-.115*step);
+ }else{
+  player.vy=Math.min(8.5,player.vy+.25*step);
+ }
  player.y+=player.vy*step;
- if(player.y<H*.38&&player.vy<0){
-  const shift=H*.38-player.y;player.y=H*.38;world+=shift;altitude=Math.floor(world*.82);
+ if(player.y<H*.56&&player.vy<0){
+  const shift=H*.56-player.y;player.y=H*.56;world+=shift;altitude=Math.floor(world*.82);
   for(const s of sparks)s.y+=shift;for(const o of obstacles)o.y+=shift;
  }
  // Keep a continuous stream of collectible sparks ahead of the rocket.
- while(spawnWorld<world+H+220){spawnWorld+=rand(72,112);spawnSpark(H*.38-(spawnWorld-world));}
+ while(spawnWorld<world+H+220){spawnWorld+=rand(132,188);spawnSpark(H*.56-(spawnWorld-world));}
  sparks=sparks.filter(s=>s.y<H+55&&!s.taken);
  for(const spark of sparks){
   spark.phase+=.06*step;spark.x+=Math.sin(spark.phase)*spark.drift;
@@ -221,8 +227,8 @@ function update(dt){
  }
  // Obstacles enter progressively more often as altitude increases.
  while(obstacleWorld<world+H+160){
-  obstacleWorld+=rand(Math.max(175,310-altitude*.035),Math.max(260,420-altitude*.025));
-  spawnObstacle(H*.38-(obstacleWorld-world));
+  obstacleWorld+=rand(Math.max(205,340-altitude*.025),Math.max(300,455-altitude*.02));
+  spawnObstacle(H*.56-(obstacleWorld-world));
  }
  for(const o of obstacles){
   o.x+=o.vx*step;o.phase+=.06*step;if(o.x<8||o.x+o.w>W-8)o.vx*=-1;
@@ -246,15 +252,32 @@ function drawFlame(x,y,r=13,phase=0){
 }
 function drawObstacle(o){
  ctx.save();ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.scale(o.vx<0?-1:1,1);
- ctx.lineWidth=3.2;ctx.strokeStyle='#ef7188';ctx.shadowColor='#ff657e';ctx.shadowBlur=10;
+ ctx.lineWidth=1.8;ctx.strokeStyle='#c87989';ctx.shadowColor='#d96f83';ctx.shadowBlur=4;
  if(o.type==='bird'){
   ctx.fillStyle='#f7b7a9';ctx.beginPath();ctx.ellipse(0,2,19,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(-4,0);ctx.quadraticCurveTo(-17,-23,-27,-8);ctx.quadraticCurveTo(-18,6,-4,5);ctx.fill();ctx.stroke();
   ctx.fillStyle='#28234f';ctx.shadowBlur=0;ctx.beginPath();ctx.arc(10,-2,2,0,7);ctx.fill();
   ctx.fillStyle='#ffcf70';ctx.beginPath();ctx.moveTo(18,1);ctx.lineTo(29,5);ctx.lineTo(18,8);ctx.fill();
  }else if(o.type==='plane'){
-  ctx.fillStyle='#d5d9f7';ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-8,-5);ctx.lineTo(0,-17);ctx.lineTo(7,-17);ctx.lineTo(6,-5);ctx.lineTo(24,-1);ctx.lineTo(26,4);ctx.lineTo(6,5);ctx.lineTo(1,16);ctx.lineTo(-6,16);ctx.lineTo(-5,5);ctx.lineTo(-25,4);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.shadowBlur=0;ctx.fillStyle='#ff8198';ctx.fillRect(11,-2,7,3);
+  // Friendly, clearly readable passenger plane in side view (nose points right).
+  ctx.fillStyle='#dce5ff';
+  ctx.beginPath();
+  ctx.moveTo(-27,-3);
+  ctx.quadraticCurveTo(-25,-7,-17,-7);
+  ctx.lineTo(18,-5);
+  ctx.quadraticCurveTo(25,-4,28,0);
+  ctx.quadraticCurveTo(24,5,17,5);
+  ctx.lineTo(-17,7);
+  ctx.quadraticCurveTo(-25,7,-27,3);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  // Main wing and tailplane.
+  ctx.beginPath();ctx.moveTo(-5,-4);ctx.lineTo(5,-18);ctx.lineTo(12,-18);ctx.lineTo(9,-4);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-19,3);ctx.lineTo(-25,13);ctx.lineTo(-19,13);ctx.lineTo(-10,5);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-20,-4);ctx.lineTo(-25,-13);ctx.lineTo(-19,-13);ctx.lineTo(-10,-5);ctx.closePath();ctx.fill();ctx.stroke();
+  // Cockpit and cabin windows.
+  ctx.shadowBlur=0;ctx.fillStyle='#7ca9d8';
+  ctx.beginPath();ctx.moveTo(18,-3);ctx.lineTo(24,-1);ctx.lineTo(18,1);ctx.closePath();ctx.fill();
+  for(let wx=-10;wx<13;wx+=7){ctx.beginPath();ctx.arc(wx,-1,1.35,0,Math.PI*2);ctx.fill();}
  }else{
   ctx.fillStyle='#b8f0df';ctx.beginPath();ctx.ellipse(0,0,28,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#a7d9ff';ctx.beginPath();ctx.arc(0,-8,13,Math.PI,0);ctx.fill();ctx.stroke();
@@ -286,7 +309,7 @@ function loop(t){
  if(state==='playing'||state==='ending')raf=requestAnimationFrame(loop);
 }
 function initStars(){stars=Array.from({length:85},()=>({x:rand(0,W),y:rand(0,H),r:rand(.5,2),alpha:rand(.25,1),speed:rand(.2,.8)}))}
-function drawMenuScene(){player={x:W/2,y:H*.57,vx:0,vy:0,tilt:0,anim:0};sparks=[];for(let i=0;i<5;i++)sparks.push({x:70+i*70,y:470+Math.sin(i)*25,r:12,phase:i,taken:false});draw();player=null}
+function drawMenuScene(){player={x:W/2,y:H*.57,vx:0,vy:0,tilt:0,anim:0};sparks=[];for(let i=0;i<3;i++)sparks.push({x:105+i*105,y:475+Math.sin(i)*25,r:11,phase:i,taken:false});draw();player=null}
 function home(){
  state='menu';cancelAnimationFrame(raf);keys.left=keys.right=false;hud.hidden=true;gameoverScreen.hidden=true;winScreen.hidden=true;startScreen.hidden=false;drawMenuScene();
 }
