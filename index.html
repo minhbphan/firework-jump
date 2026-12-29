@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10132f">
 <title>Firework Jump — A New Year's Adventure</title>
 <style>
-:root{--ink:#17183d;--pink:#ff7186;--gold:#ffd56a;--sky:#111735}
+:root{--ink:#17183d;--pink:#ff7186;--gold:#ffd56a}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#090d24;color:#fff;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
 body{display:grid;place-items:center;padding:12px;overflow:hidden}
@@ -27,7 +27,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #fuseLabel{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px}
 #fuseTrack{height:9px;border-radius:99px;background:#403653;overflow:hidden;border:1px solid #ffffff55}
 #fuseFill{height:100%;width:100%;background:linear-gradient(90deg,#ff7186,#ffcf62);border-radius:99px;transition:width .12s}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;background:linear-gradient(#111735b8,#111735e8);backdrop-filter:blur(3px)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;background:linear-gradient(#111735b8,#111735e8);backdrop-filter:blur(3px);z-index:5}
+.overlay[hidden],#hud[hidden]{display:none!important}
 .panel{width:min(100%,340px);background:#25264fef;border:2px solid #ffffff35;border-radius:24px;padding:23px 19px;box-shadow:0 12px 40px #05071c88}
 .panel h1{margin:0 0 8px;color:#ffe6a2;font-size:clamp(27px,7vw,38px);line-height:1.05;text-shadow:0 3px #985f83}
 .panel p{color:#e7e5ff;line-height:1.45;font-size:14px;margin:10px 0 17px}
@@ -43,7 +44,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #touch{display:none;justify-content:space-between;margin:10px 4px 0;gap:16px}
 #touch button{width:76px;height:48px;font-size:22px;background:#2a2c59aa}
 #touch span{font-size:11px;align-self:center;color:#c6c5e8}
-@media (pointer:coarse){#touch{display:flex}}
+@media(pointer:coarse){#touch{display:flex}}
 @media(max-height:760px){body{padding:5px}#topbar{margin-bottom:5px}#touch{margin-top:5px}#touch button{height:40px}}
 </style>
 </head>
@@ -52,8 +53,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <div id="topbar">
     <div class="brand">✨ FIREWORK JUMP</div>
     <div class="audio">
-      <button id="musicBtn" aria-label="Toggle music">♫ Music: ON</button>
-      <button id="sfxBtn" aria-label="Toggle sound effects">🔔 SFX: ON</button>
+      <button id="musicBtn" type="button" aria-label="Toggle music">♫ Music: ON</button>
+      <button id="sfxBtn" type="button" aria-label="Toggle sound effects">🔔 SFX: ON</button>
     </div>
   </div>
   <div id="gameframe">
@@ -68,8 +69,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
         <h1>Firework<br>Jump!</h1>
         <p>A tiny firework. A very big sky.<br>Collect sparks, dodge trouble, and keep climbing!</p>
         <div class="modebuttons">
-          <button id="classicBtn">🌟 Endless / Classic</button>
-          <button id="andrewBtn">💛 For Andrew — 2,027 m</button>
+          <button id="classicBtn" type="button">🌟 Endless / Classic</button>
+          <button id="andrewBtn" type="button">💛 For Andrew — 2,027 m</button>
         </div>
         <p class="small">← → or A / D to steer · Touch buttons on mobile</p>
       </div>
@@ -79,113 +80,235 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
         <img class="rocket" id="endRocket" src="assets/firework.webp" alt="">
         <h1 id="endTitle">Game Over!</h1>
         <p id="endMessage">You made it to the stars!</p>
-        <div class="modebuttons"><button id="retryBtn">↻ Try again</button><button id="homeBtn">⌂ Main menu</button></div>
+        <div class="modebuttons"><button id="retryBtn" type="button">↻ Try again</button><button id="homeBtn" type="button">⌂ Main menu</button></div>
       </div>
     </div>
     <div class="overlay" id="win" hidden>
       <div class="panel" id="winPanel">
         <h1>YOU DID IT!!</h1>
         <p>2,027 meters. One very special firework. 💛</p>
-        <p id="winMessage">Happy New Year my sweet &rew! A big congratulations for making it to 2027 (quite literally) and an even bigger thank you for letting me share it with you. These past months have been nothing but a blast — you put the loveliest kinds of fireworks in my tummy and our love deserves endless BIG BOOMS!! To many more years like these — Yours, Minh.</p>
-        <div class="modebuttons"><button id="winReplay">🎆 Celebrate again</button><button id="winHome">⌂ Main menu</button></div>
+        <p id="winMessage">Happy New Year my sweet &rew! A big congratulations for making it to 2027 (quite literally) and an even bigger thank you for letting me share it with you. These past months have been nothing but a blast — you put the loveliest kinds of fireworks in my tummy and our love deserves endless BIG BOOMS!! To many more years like this — Yours, Minh.</p>
+        <div class="modebuttons"><button id="winReplay" type="button">🎆 Celebrate again</button><button id="winHome" type="button">⌂ Main menu</button></div>
       </div>
     </div>
   </div>
-  <div id="touch"><button id="leftBtn">◀</button><span>STEER LEFT / RIGHT</span><button id="rightBtn">▶</button></div>
+  <div id="touch"><button id="leftBtn" type="button">◀</button><span>STEER LEFT / RIGHT</span><button id="rightBtn" type="button">▶</button></div>
 </div>
 <script>
 (() => {
+'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=420,H=760,rocketImg=new Image();rocketImg.src='assets/firework.webp';
-const $=id=>document.getElementById(id);
-const hud=$('hud'),start=$('start'),over=$('gameover'),win=$('win');
-let mode='classic',running=false,ended=false,last=0,raf=0,world=0,altitude=0,best=0;
-let player=null,platforms=[],fuel=100,obstacles=[],particles=[],stars=[],keys={left:false,right:false},lastPlatformY=0;
+const W=420,H=760,$=id=>document.getElementById(id);
+const rocketImg=new Image();rocketImg.src='assets/firework.webp';
+const startScreen=$('start'),gameoverScreen=$('gameover'),winScreen=$('win'),hud=$('hud');
+let mode='classic',state='menu',last=0,raf=0,world=0,altitude=0,best=0;
+let player=null,sparks=[],obstacles=[],particles=[],stars=[],keys={left:false,right:false};
+let fuel=100,spawnWorld=0,obstacleWorld=260,endingTimer=0,endingReason='';
 try{best=+(localStorage.getItem('fireworkJumpBest')||0)}catch(e){}
-let musicOn=true,sfxOn=true,audio=null,masterGain=null,musicTimer=null,musicStep=0,musicStarting=false;
+let musicOn=true,sfxOn=true,audio=null,masterGain=null,musicTimer=null,musicStep=0,musicStarting=false,audioUnlocked=false;
 const notes=[392,494,587,494,440,523,659,523,392,494,587,784,659,587,523,494];
-function audioReady(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=new AC();masterGain=audio.createGain();masterGain.gain.value=.82;masterGain.connect(audio.destination)}}if(audio&&audio.state==='suspended')return audio.resume();return Promise.resolve()}
-function tone(freq,dur=.12,type='sine',gain=.035,when=0){if(!audio||!masterGain)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain,audio.currentTime+when);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+when+dur);o.connect(g);g.connect(masterGain);o.start(audio.currentTime+when);o.stop(audio.currentTime+when+dur)}
-function playMusicNote(){const n=notes[musicStep++%notes.length];tone(n,.30,'triangle',.065);if(musicStep%4===0)tone(n/2,.42,'sine',.032,.02)}
-function startMusic(){if(!musicOn||musicTimer||musicStarting)return;musicStarting=true;audioReady().then(()=>{musicStarting=false;if(!musicOn||musicTimer)return;playMusicNote();musicTimer=setInterval(playMusicNote,260)}).catch(()=>{musicStarting=false})}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
-function sfx(kind){if(!sfxOn)return;audioReady();if(kind==='collect'){tone(740,.09,'sine',.055);tone(990,.16,'sine',.04,.07)}if(kind==='bounce'){tone(250,.08,'triangle',.025)}if(kind==='hit'){[180,260,360,520].forEach((n,i)=>tone(n,.3,'sawtooth',.035,i*.035))}if(kind==='win'){[523,659,784,1047].forEach((n,i)=>tone(n,.5,'triangle',.05,i*.12))}}
-$('musicBtn').onclick=()=>{musicOn=!musicOn;$('musicBtn').textContent=musicOn?'♫ Music: ON':'♫ Music: OFF';if(musicOn)startMusic();else stopMusic()};
-$('sfxBtn').onclick=()=>{sfxOn=!sfxOn;$('sfxBtn').textContent=sfxOn?'🔔 SFX: ON':'🔕 SFX: OFF'};
-function rand(a,b){return a+Math.random()*(b-a)}
-function makePlatform(y,x=rand(35,W-105),w=rand(70,105)){return{x,y,w,kind:Math.random()<.18?'moving':'still',dx:rand(.35,.85)*(Math.random()<.5?-1:1)}}
-function reset(which){
- mode=which;running=true;ended=false;world=0;altitude=0;fuel=100;lastPlatformY=H-90;
- player={x:W/2,y:H-170,vx:0,vy:-5.8,tilt:0,anim:0,blink:0};
- platforms=[{x:W/2-65,y:H-90,w:130,kind:'still',dx:0}];
- for(let i=1;i<11;i++){lastPlatformY-=rand(62,78);platforms.push(makePlatform(lastPlatformY))}
- obstacles=[];particles=[];stars=Array.from({length:85},()=>({x:rand(0,W),y:rand(0,H),r:rand(.5,2),a:rand(.25,1),s:rand(.2,.8)}));
- start.hidden=true;over.hidden=true;win.hidden=true;hud.hidden=false;$('fuseFill').style.width='100%';$('score').textContent='0 m';
- startMusic();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+
+function audioReady(){
+ if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=new AC();masterGain=audio.createGain();masterGain.gain.value=.82;masterGain.connect(audio.destination)}}
+ if(audio&&audio.state==='suspended')return audio.resume();
+ return Promise.resolve();
 }
-function addParticles(x,y,color,count=12,power=3){for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),v=rand(.7,power);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(22,42),max:42,r:rand(2,4),color})}}
-function collect(p){p.got=true;fuel=Math.min(100,fuel+31);addParticles(p.x,p.y,'#ffd66e',18,4);addParticles(p.x,p.y,'#ff8a9d',8,2);sfx('collect')}
-function spawnObstacle(y){const level=altitude;let type=level>1100&&Math.random()<.38?'ufo':level>450&&Math.random()<.52?'plane':'bird';obstacles.push({x:rand(25,W-65),y,w:type==='ufo'?60:48,h:type==='ufo'?32:30,vx:rand(1,2)*(Math.random()<.5?-1:1),type,phase:rand(0,6)})}
+function tone(freq,dur=.12,type='sine',gain=.035,when=0){
+ if(!audio||!masterGain)return;
+ const osc=audio.createOscillator(),amp=audio.createGain();
+ osc.type=type;osc.frequency.value=freq;
+ amp.gain.setValueAtTime(gain,audio.currentTime+when);
+ amp.gain.exponentialRampToValueAtTime(.001,audio.currentTime+when+dur);
+ osc.connect(amp);amp.connect(masterGain);osc.start(audio.currentTime+when);osc.stop(audio.currentTime+when+dur);
+}
+function playMusicNote(){const n=notes[musicStep++%notes.length];tone(n,.30,'triangle',.065);if(musicStep%4===0)tone(n/2,.42,'sine',.032,.02)}
+function startMusic(){
+ if(!musicOn||musicTimer||musicStarting)return;
+ musicStarting=true;
+ audioReady().then(()=>{musicStarting=false;if(!musicOn||musicTimer)return;playMusicNote();musicTimer=setInterval(playMusicNote,260)}).catch(()=>{musicStarting=false});
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;if(musicOn)startMusic()}
+function sfx(kind){
+ if(!sfxOn)return;
+ audioReady();
+ if(kind==='collect'){tone(740,.09,'sine',.055);tone(990,.16,'sine',.04,.07)}
+ if(kind==='hit'){[180,260,360,520].forEach((n,i)=>tone(n,.3,'sawtooth',.035,i*.035))}
+ if(kind==='win'){[523,659,784,1047].forEach((n,i)=>tone(n,.5,'triangle',.05,i*.12))}
+}
+$('musicBtn').addEventListener('click',()=>{musicOn=!musicOn;$('musicBtn').textContent=musicOn?'♫ Music: ON':'♫ Music: OFF';if(musicOn){unlockAudio();startMusic()}else stopMusic()});
+$('sfxBtn').addEventListener('click',()=>{sfxOn=!sfxOn;$('sfxBtn').textContent=sfxOn?'🔔 SFX: ON':'🔕 SFX: OFF'});
+document.addEventListener('pointerdown',unlockAudio,{once:true});
+document.addEventListener('keydown',unlockAudio,{once:true});
+
+function rand(a,b){return a+Math.random()*(b-a)}
+function addParticles(x,y,color,count=12,power=3){
+ for(let i=0;i<count;i++){const angle=rand(0,Math.PI*2),speed=rand(.7,power);particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:rand(28,54),max:54,r:rand(2,4),color,gravity:.035})}
+}
+function spawnSpark(y,initial=false){
+ const x=rand(34,W-34),r=rand(10,15);
+ sparks.push({x,y,r,phase:rand(0,6),drift:rand(-.35,.35),taken:false,kind:Math.random()<.3?'star':'flame'});
+}
+function spawnObstacle(y){
+ const level=altitude;
+ const type=level>1100&&Math.random()<.42?'ufo':level>450&&Math.random()<.55?'plane':'bird';
+ obstacles.push({x:rand(35,W-75),y,w:type==='ufo'?62:54,h:type==='ufo'?34:34,vx:rand(1,2)*(Math.random()<.5?-1:1),type,phase:rand(0,6)});
+}
+function reset(which){
+ mode=which;state='playing';world=0;altitude=0;fuel=100;spawnWorld=0;obstacleWorld=250;endingTimer=0;endingReason='';
+ player={x:W/2,y:H*.70,vx:0,vy:0,tilt:0,anim:0,blink:0};
+ sparks=[];obstacles=[];particles=[];
+ for(let i=0;i<15;i++)spawnSpark(H-90-i*rand(48,63),true);
+ for(let i=0;i<4;i++)spawnObstacle(-180-i*260);
+ startScreen.hidden=true;gameoverScreen.hidden=true;winScreen.hidden=true;hud.hidden=false;
+ $('fuseFill').style.width='100%';$('score').textContent='0 m';
+ unlockAudio();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function collect(spark){
+ if(spark.taken)return;spark.taken=true;fuel=Math.min(100,fuel+24);
+ addParticles(spark.x,spark.y,'#ffd66e',19,4);addParticles(spark.x,spark.y,'#ff8a9d',9,2.5);sfx('collect');
+}
 function finish(reason){
- if(!running)return;running=false;ended=true;cancelAnimationFrame(raf);
- if(reason==='hit'){sfx('hit');addParticles(player.x,player.y,'#ffb4dc',75,7);addParticles(player.x,player.y,'#ffe27a',65,6);$('endTitle').textContent='KA-BOOOOM!';$('endMessage').textContent=`A spectacular exit!\\nYou reached ${Math.floor(altitude)} meters.\\nEvery firework deserves a grand finale.`}
- else{$('endTitle').textContent='Out of Sparks…';$('endMessage').textContent=`Your little flame ran out.\\nYou reached ${Math.floor(altitude)} meters.\\nEvery spark counts — you can do it!`}
+ if(state!=='playing')return;
+ state='ending';endingReason=reason;endingTimer=reason==='hit'?1.65:1.05;
+ if(reason==='hit'){
+  sfx('hit');
+  for(let i=0;i<5;i++)addParticles(player.x+rand(-12,12),player.y+rand(-12,12),['#ffb4dc','#ffe27a','#8ce8ff','#d5a2ff'][i%4],32,rand(4,8));
+  $('endTitle').textContent='KA-BOOOOM!';
+  $('endMessage').textContent=`A spectacular exit!\nYou reached ${Math.floor(altitude)} meters.\nEvery firework deserves a grand finale.`;
+ }else{
+  $('endTitle').textContent='Out of Sparks…';
+  $('endMessage').textContent=`Your little flame ran out.\nYou reached ${Math.floor(altitude)} meters.\nEvery spark counts — you can do it!`;
+ }
  $('endRocket').style.filter=reason==='hit'?'drop-shadow(0 0 18px #ffb4dc)':'grayscale(.65)';
  if(altitude>best){best=Math.floor(altitude);try{localStorage.setItem('fireworkJumpBest',best)}catch(e){}}
- setTimeout(()=>{hud.hidden=true;over.hidden=false},reason==='hit'?450:650);
+ last=performance.now();raf=requestAnimationFrame(loop);
 }
-function victory(){if(!running)return;running=false;ended=true;sfx('win');hud.hidden=true;win.hidden=false;for(let i=0;i<10;i++)setTimeout(()=>{addParticles(rand(40,W-40),rand(80,H*.7),['#ffdc72','#ff7890','#8ce8ff','#d5a2ff'][i%4],55,7)},i*180)}
+function victory(){
+ if(state!=='playing')return;state='victory';hud.hidden=true;winScreen.hidden=false;
+ for(let i=0;i<12;i++)setTimeout(()=>{addParticles(rand(35,W-35),rand(70,H*.72),['#ffdc72','#ff7890','#8ce8ff','#d5a2ff'][i%4],55,7);draw()},i*170);
+ sfx('win');
+}
 function update(dt){
- const step=Math.min(dt/16.67,2.2);player.anim+=.08*step;player.blink+=step;
- player.vx+=(keys.left?-0.58:0)+(keys.right?0.58:0);player.vx*=.88;player.vx=Math.max(-5.5,Math.min(5.5,player.vx));player.x+=player.vx*step;
- if(player.x<-24)player.x=W+24;if(player.x>W+24)player.x=-24;
- player.tilt+=(player.vx*.075-player.tilt)*.16;
- player.vy+=.19*step;player.y+=player.vy*step;
- fuel-=.035*step;if(fuel<0)fuel=0;
- if(player.vy>0&&fuel>0){
-  for(const p of platforms){if(player.x>p.x-12&&player.x<p.x+p.w+12&&player.y+28>=p.y&&player.y+28<=p.y+18+player.vy*step&&p.y>player.y-15){player.vy=-7.4;player.y=p.y-29;sfx('bounce');break}}
+ const step=Math.min(dt/16.67,2.2);
+ if(state==='ending'){
+  endingTimer-=dt/1000;
+  for(const p of particles){p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=p.gravity*step;p.life-=step}
+  particles=particles.filter(p=>p.life>0);
+  if(endingTimer<=0){state='gameover';hud.hidden=true;gameoverScreen.hidden=false;draw();return}
+  return;
  }
- for(const p of platforms){if(p.kind==='moving'){p.x+=p.dx*step;if(p.x<5||p.x+p.w>W-5)p.dx*=-1}}
- if(player.y<H*.42){const shift=H*.42-player.y;player.y=H*.42;world+=shift;lastPlatformY+=shift;altitude=Math.max(0,Math.floor(world*.82));for(const p of platforms)p.y+=shift;for(const o of obstacles)o.y+=shift}
- while(platforms.length<12){lastPlatformY-=rand(61,82);const p=makePlatform(lastPlatformY);if(Math.random()<.78)p.fuel={x:p.x+p.w/2,y:p.y-31,got:false};platforms.push(p);if(altitude>180&&Math.random()<Math.min(.65,.18+altitude/5000))spawnObstacle(lastPlatformY-rand(90,150))}
- platforms=platforms.filter(p=>p.y<H+35);
- for(const p of platforms){if(p.fuel&&!p.fuel.got){const f=p.fuel;if(Math.hypot(player.x-f.x,player.y-f.y)<39)collect(f)}}
- for(const o of obstacles){o.x+=o.vx*step;o.phase+=.06*step;if(o.x<8||o.x+o.w>W-8)o.vx*=-1;if(Math.abs(player.x-(o.x+o.w/2))<27&&Math.abs(player.y-(o.y+o.h/2))<30){finish('hit');return}}
- obstacles=obstacles.filter(o=>o.y<H+80);
- for(const p of particles){p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=.045*step;p.life-=step}particles=particles.filter(p=>p.life>0);
- for(const s of stars){s.y+=s.s*step;if(s.y>H)s.y=0}
+ if(state!=='playing')return;
+ player.anim+=.085*step;player.blink+=step;
+ player.vx+=(keys.left?-.58:0)+(keys.right?.58:0);player.vx*=.88;player.vx=Math.max(-5.5,Math.min(5.5,player.vx));
+ player.x+=player.vx*step;if(player.x<-24)player.x=W+24;if(player.x>W+24)player.x=-24;
+ player.tilt+=(player.vx*.075-player.tilt)*.16;
+ // Fuel controls thrust: a full fuse climbs quickly; an empty fuse can no longer lift the rocket.
+ const thrustSpeed=.75+(fuel/100)*5.2;
+ if(fuel>0){player.vy=-thrustSpeed;fuel=Math.max(0,fuel-.038*step)}
+ else player.vy=Math.min(7,player.vy+.22*step);
+ player.y+=player.vy*step;
+ if(player.y<H*.38&&player.vy<0){
+  const shift=H*.38-player.y;player.y=H*.38;world+=shift;altitude=Math.floor(world*.82);
+  for(const s of sparks)s.y+=shift;for(const o of obstacles)o.y+=shift;
+ }
+ // Keep a continuous stream of collectible sparks ahead of the rocket.
+ while(spawnWorld<world+H+220){spawnWorld+=rand(72,112);spawnSpark(H*.38-(spawnWorld-world));}
+ sparks=sparks.filter(s=>s.y<H+55&&!s.taken);
+ for(const spark of sparks){
+  spark.phase+=.06*step;spark.x+=Math.sin(spark.phase)*spark.drift;
+  if(Math.hypot(player.x-spark.x,player.y-spark.y)<34)collect(spark);
+ }
+ // Obstacles enter progressively more often as altitude increases.
+ while(obstacleWorld<world+H+160){
+  obstacleWorld+=rand(Math.max(175,310-altitude*.035),Math.max(260,420-altitude*.025));
+  spawnObstacle(H*.38-(obstacleWorld-world));
+ }
+ for(const o of obstacles){
+  o.x+=o.vx*step;o.phase+=.06*step;if(o.x<8||o.x+o.w>W-8)o.vx*=-1;
+  if(Math.abs(player.x-(o.x+o.w/2))<29&&Math.abs(player.y-(o.y+o.h/2))<31){finish('hit');return}
+ }
+ obstacles=obstacles.filter(o=>o.y<H+70);
+ for(const p of particles){p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=p.gravity*step;p.life-=step}
+ particles=particles.filter(p=>p.life>0);
+ for(const star of stars){star.y+=star.speed*step;if(star.y>H)star.y=0}
  $('score').textContent=altitude+' m';$('fuseNum').textContent=Math.ceil(fuel)+'%';$('fuseFill').style.width=fuel+'%';
  if(mode==='andrew'&&altitude>=2027){altitude=2027;victory();return}
- if(fuel<=0&&player.vy>0){player.vy+=.12*step;if(player.y>H+45){finish('fuel');return}}
- if(player.y>H+60){finish('fuel');return}
+ if(fuel<=0&&player.y>H+45){finish('fuel');return}
+ if(player.y>H+65){finish('fuel');return}
+}
+function drawFlame(x,y,r=13,phase=0){
+ const pulse=1+Math.sin(phase)*.12;ctx.save();ctx.translate(x,y);ctx.scale(pulse,pulse);
+ ctx.globalAlpha=.2;ctx.fillStyle='#ffd66e';ctx.beginPath();ctx.arc(0,0,r*1.8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ ctx.fillStyle='#ff7b62';ctx.strokeStyle='#3a2856';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(0,r);ctx.bezierCurveTo(-r*1.25,r*.4,-r*.75,-r*.7,0,-r*1.55);ctx.bezierCurveTo(r*.8,-r*.65,r*1.25,r*.45,0,r);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffe47b';ctx.beginPath();ctx.moveTo(0,r*.65);ctx.bezierCurveTo(-r*.6,r*.2,-r*.3,-r*.35,r*.08,-r*.75);ctx.bezierCurveTo(r*.65,-r*.1,r*.6,r*.4,0,r*.65);ctx.fill();ctx.restore();
+}
+function drawObstacle(o){
+ ctx.save();ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.scale(o.vx<0?-1:1,1);
+ ctx.lineWidth=3.2;ctx.strokeStyle='#ef7188';ctx.shadowColor='#ff657e';ctx.shadowBlur=10;
+ if(o.type==='bird'){
+  ctx.fillStyle='#f7b7a9';ctx.beginPath();ctx.ellipse(0,2,19,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-4,0);ctx.quadraticCurveTo(-17,-23,-27,-8);ctx.quadraticCurveTo(-18,6,-4,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#28234f';ctx.shadowBlur=0;ctx.beginPath();ctx.arc(10,-2,2,0,7);ctx.fill();
+  ctx.fillStyle='#ffcf70';ctx.beginPath();ctx.moveTo(18,1);ctx.lineTo(29,5);ctx.lineTo(18,8);ctx.fill();
+ }else if(o.type==='plane'){
+  ctx.fillStyle='#d5d9f7';ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-8,-5);ctx.lineTo(0,-17);ctx.lineTo(7,-17);ctx.lineTo(6,-5);ctx.lineTo(24,-1);ctx.lineTo(26,4);ctx.lineTo(6,5);ctx.lineTo(1,16);ctx.lineTo(-6,16);ctx.lineTo(-5,5);ctx.lineTo(-25,4);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.shadowBlur=0;ctx.fillStyle='#ff8198';ctx.fillRect(11,-2,7,3);
+ }else{
+  ctx.fillStyle='#b8f0df';ctx.beginPath();ctx.ellipse(0,0,28,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#a7d9ff';ctx.beginPath();ctx.arc(0,-8,13,Math.PI,0);ctx.fill();ctx.stroke();
+  ctx.shadowBlur=0;for(let i=-2;i<=2;i++){ctx.fillStyle='#ffe07d';ctx.beginPath();ctx.arc(i*9,8,2.5,0,7);ctx.fill()}
+ }
+ ctx.restore();
 }
 function draw(){
- const g=ctx;const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#111b43');grad.addColorStop(.55,'#28234f');grad.addColorStop(1,'#57345c');g.fillStyle=grad;g.fillRect(0,0,W,H);
- // moon and soft glow
+ const g=ctx,grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#111b43');grad.addColorStop(.55,'#28234f');grad.addColorStop(1,'#57345c');g.fillStyle=grad;g.fillRect(0,0,W,H);
  g.fillStyle='#ffe7b1';g.globalAlpha=.13;g.beginPath();g.arc(333,112,67,0,Math.PI*2);g.fill();g.globalAlpha=1;g.fillStyle='#ffe6ad';g.beginPath();g.arc(333,112,25,0,Math.PI*2);g.fill();
- for(const s of stars){g.globalAlpha=s.a;g.fillStyle='#fff4c7';g.beginPath();g.arc(s.x,s.y,s.r,0,Math.PI*2);g.fill()}g.globalAlpha=1;
- // distant cloud puffs
- for(let i=0;i<5;i++){let x=(i*113+Math.sin(world*.002+i)*20)%470-20,y=(i*157+world*.13)%850;g.fillStyle='#b7a4d8';g.globalAlpha=.10;g.beginPath();g.ellipse(x,y,48,13,0,0,Math.PI*2);g.fill()}g.globalAlpha=1;
- for(const p of platforms){g.fillStyle=p.kind==='moving'?'#a5e8ed':'#8ed9d2';g.strokeStyle='#28335e';g.lineWidth=3;g.beginPath();g.roundRect(p.x,p.y,p.w,13,7);g.fill();g.stroke();g.fillStyle='#d7fff0';g.beginPath();g.ellipse(p.x+p.w/2,p.y+3,p.w*.35,3,0,0,Math.PI*2);g.fill();if(p.fuel&&!p.fuel.got)drawFlame(p.fuel.x,p.fuel.y,1)}
- for(const o of obstacles){g.save();g.translate(o.x+o.w/2,o.y+o.h/2);g.scale(o.vx<0?-1:1,1);if(o.type==='bird'){g.fillStyle='#f7b7a9';g.strokeStyle='#28234f';g.lineWidth=3;g.beginPath();g.ellipse(0,2,19,11,0,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(-4,0);g.quadraticCurveTo(-17,-23,-27,-8);g.quadraticCurveTo(-18,6,-4,5);g.fill();g.stroke();g.fillStyle='#28234f';g.beginPath();g.arc(10,-2,2,0,7);g.fill();g.fillStyle='#ffcf70';g.beginPath();g.moveTo(18,1);g.lineTo(29,5);g.lineTo(18,8);g.fill()}else if(o.type==='plane'){g.fillStyle='#d5d9f7';g.strokeStyle='#28234f';g.lineWidth=3;g.beginPath();g.moveTo(-25,0);g.lineTo(-8,-5);g.lineTo(0,-17);g.lineTo(7,-17);g.lineTo(6,-5);g.lineTo(24,-1);g.lineTo(26,4);g.lineTo(6,5);g.lineTo(1,16);g.lineTo(-6,16);g.lineTo(-5,5);g.lineTo(-25,4);g.closePath();g.fill();g.stroke();g.fillStyle='#ff8198';g.fillRect(11,-2,7,3)}else{g.fillStyle='#b8f0df';g.strokeStyle='#29244f';g.lineWidth=3;g.beginPath();g.ellipse(0,0,28,11,0,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#a7d9ff';g.beginPath();g.arc(0,-8,13,Math.PI,0);g.fill();g.stroke();for(let i=-2;i<=2;i++){g.fillStyle='#ffe07d';g.beginPath();g.arc(i*9,8,2.5,0,7);g.fill()}}g.restore()}
- for(const p of particles){g.globalAlpha=Math.max(0,p.life/p.max);g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
- if(player&&running){g.save();g.translate(player.x,player.y);g.rotate(player.tilt);const flame=6+Math.sin(player.anim*2)*3;g.fillStyle='#ff7d55';g.beginPath();g.moveTo(-10,19);g.quadraticCurveTo(-18,28,-8,34+flame);g.quadraticCurveTo(0,30+flame*1.7,1,20);g.fill();g.fillStyle='#ffe16c';g.beginPath();g.moveTo(-5,20);g.quadraticCurveTo(-8,28,-2,31+flame);g.quadraticCurveTo(5,27,4,20);g.fill();if(rocketImg.complete)g.drawImage(rocketImg,-37,-47,74,74);else{g.fillStyle='#ff8190';g.fillRect(-15,-25,30,50)}
- if(fuel<18&&player.vy>0){g.fillStyle='#222044';g.lineWidth=2;g.beginPath();g.arc(-9,-8,2,0,Math.PI*2);g.arc(9,-8,2,0,Math.PI*2);g.fill();g.strokeStyle='#222044';g.beginPath();g.arc(0,4,5,Math.PI*1.15,Math.PI*1.85);g.stroke()}
- g.restore()}
+ for(const s of stars){g.globalAlpha=s.alpha;g.fillStyle='#fff4c7';g.beginPath();g.arc(s.x,s.y,s.r,0,Math.PI*2);g.fill()}g.globalAlpha=1;
+ for(let i=0;i<5;i++){const x=(i*113+Math.sin(world*.002+i)*20)%470-20,y=(i*157+world*.13)%850;g.fillStyle='#b7a4d8';g.globalAlpha=.10;g.beginPath();g.ellipse(x,y,48,13,0,0,Math.PI*2);g.fill()}g.globalAlpha=1;
+ for(const s of sparks)if(!s.taken)drawFlame(s.x,s.y,s.r,s.phase);
+ for(const o of obstacles)drawObstacle(o);
+ for(const p of particles){g.globalAlpha=Math.max(0,p.life/p.max);g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,p.r,0,Math.PI*2);g.fill()}g.globalAlpha=1;
+ if(player&&(state==='playing'||state==='ending')){
+  g.save();g.translate(player.x,player.y);g.rotate(player.tilt);
+  const flame=6+Math.sin(player.anim*2)*3;
+  g.fillStyle='#ff7d55';g.beginPath();g.moveTo(-10,19);g.quadraticCurveTo(-18,28,-8,34+flame);g.quadraticCurveTo(0,30+flame*1.7,1,20);g.fill();
+  g.fillStyle='#ffe16c';g.beginPath();g.moveTo(-5,20);g.quadraticCurveTo(-8,28,-2,31+flame);g.quadraticCurveTo(5,27,4,20);g.fill();
+  if(rocketImg.complete)g.drawImage(rocketImg,-37,-47,74,74);else{g.fillStyle='#ff8190';g.fillRect(-15,-25,30,50)}
+  if(fuel<18&&player.vy>0){g.fillStyle='#222044';g.beginPath();g.arc(-9,-8,2,0,Math.PI*2);g.arc(9,-8,2,0,Math.PI*2);g.fill();g.strokeStyle='#222044';g.beginPath();g.arc(0,4,5,Math.PI*1.15,Math.PI*1.85);g.stroke()}
+  g.restore();
+ }
 }
-function loop(t){if(!running)return;const dt=t-last;last=t;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
-function drawIdle(){player={x:W/2,y:H*.57,vx:0,vy:0,tilt:0,anim:0};platforms=[{x:W/2-70,y:H*.69,w:140,kind:'still'}];draw();player=null}
-function home(){running=false;ended=false;cancelAnimationFrame(raf);hud.hidden=true;over.hidden=true;win.hidden=true;start.hidden=false;drawIdle()}
-$('classicBtn').onclick=()=>reset('classic');$('andrewBtn').onclick=()=>reset('andrew');$('retryBtn').onclick=()=>reset(mode);$('homeBtn').onclick=home;$('winReplay').onclick=()=>reset('andrew');$('winHome').onclick=home;
-function key(e,down){if(['ArrowLeft','a','A'].includes(e.key)){keys.left=down;e.preventDefault()}if(['ArrowRight','d','D'].includes(e.key)){keys.right=down;e.preventDefault()}}
-window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
-window.addEventListener('keydown',()=>{if(musicOn)startMusic()},{once:true});
-document.addEventListener('pointerdown',()=>{if(musicOn)startMusic()},{once:true});window.addEventListener('blur',()=>{keys.left=keys.right=false});
-function bindHold(id,dir){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false))}
+function loop(t){
+ if(state==='menu'||state==='gameover'||state==='victory'){draw();return}
+ const dt=Math.min(48,t-last);last=t;update(dt);draw();
+ if(state==='playing'||state==='ending')raf=requestAnimationFrame(loop);
+}
+function initStars(){stars=Array.from({length:85},()=>({x:rand(0,W),y:rand(0,H),r:rand(.5,2),alpha:rand(.25,1),speed:rand(.2,.8)}))}
+function drawMenuScene(){player={x:W/2,y:H*.57,vx:0,vy:0,tilt:0,anim:0};sparks=[];for(let i=0;i<5;i++)sparks.push({x:70+i*70,y:470+Math.sin(i)*25,r:12,phase:i,taken:false});draw();player=null}
+function home(){
+ state='menu';cancelAnimationFrame(raf);keys.left=keys.right=false;hud.hidden=true;gameoverScreen.hidden=true;winScreen.hidden=true;startScreen.hidden=false;drawMenuScene();
+}
+function key(e,down){
+ if(['ArrowLeft','a','A'].includes(e.key)){keys.left=down;e.preventDefault()}
+ if(['ArrowRight','d','D'].includes(e.key)){keys.right=down;e.preventDefault()}
+}
+window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));window.addEventListener('blur',()=>{keys.left=keys.right=false});
+function bindHold(id,dir){
+ const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;b.setPointerCapture(e.pointerId)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false));
+}
 bindHold('leftBtn','left');bindHold('rightBtn','right');
-canvas.addEventListener('pointerdown',e=>{if(!running)return;const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;keys.left=x<W/2;keys.right=x>=W/2});
+canvas.addEventListener('pointerdown',e=>{if(state!=='playing')return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;keys.left=x<W/2;keys.right=x>=W/2});
 canvas.addEventListener('pointerup',()=>{keys.left=keys.right=false});canvas.addEventListener('pointercancel',()=>{keys.left=keys.right=false});
-drawIdle();
+$('classicBtn').addEventListener('click',()=>reset('classic'));
+$('andrewBtn').addEventListener('click',()=>reset('andrew'));
+$('retryBtn').addEventListener('click',()=>reset(mode));
+$('homeBtn').addEventListener('click',home);
+$('winReplay').addEventListener('click',()=>reset('andrew'));
+$('winHome').addEventListener('click',home);
+initStars();home();
 })();
 </script>
 </body>
