@@ -41,6 +41,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #endMessage{white-space:pre-line}
 #winPanel{max-height:90%;overflow:auto}
 #winMessage{font-size:14px;line-height:1.55;color:#fff4d9;font-style:italic}
+.winCouple{display:block;width:100%;height:auto;max-height:190px;object-fit:cover;object-position:center 42%;border-radius:15px;margin:8px auto 12px;border:2px solid #ffffff38;box-shadow:0 5px 18px #090a2580}
 #touch{display:none;justify-content:space-between;margin:10px 4px 0;gap:16px}
 #touch button{width:76px;height:48px;font-size:22px;background:#2a2c59aa}
 #touch span{font-size:11px;align-self:center;color:#c6c5e8}
@@ -87,6 +88,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
       <div class="panel" id="winPanel">
         <h1>YOU DID IT!!</h1>
         <p>2,027 meters. One very special firework. 💛</p>
+        <img class="winCouple" src="assets/andrew-couple-fireworks.png" alt="Illustration of Minh and Andrew celebrating beneath colorful fireworks">
         <p id="winMessage">Happy New Year my sweet &rew! A big congratulations for making it to 2027 (quite literally) and an even bigger thank you for letting me share it with you. These past months have been nothing but a blast — you put the loveliest kinds of fireworks in my tummy and our love deserves endless BIG BOOMS!! To many more years like this — Yours, Minh.</p>
         <div class="modebuttons"><button id="winReplay" type="button">🎆 Celebrate again</button><button id="winHome" type="button">⌂ Main menu</button></div>
       </div>
@@ -107,8 +109,8 @@ const W=420,H=760,$=id=>document.getElementById(id);
 // Higher GRAVITY = quicker / stronger falls.
 // Higher SPARK_REFILL = each pickup gives a longer next burst.
 const TUNING = {
- FUEL_DRAIN: 0.30,       // fuel percentage points drained per frame
- SPARK_REFILL: 10,       // fuel restored by one spark (percentage points)
+ FUEL_DRAIN: 0.22,       // fuel percentage points drained per frame
+ SPARK_REFILL: 30,       // fuel restored by one spark (percentage points)
  THRUST_ACCEL: 0.34,     // overall upward acceleration strength
  FUEL_THRUST_CURVE: 1.35, // higher = bigger speed difference between full and low fuel
  MAX_UP_SPEED: 4.6,      // maximum upward speed in pixels per frame
@@ -120,7 +122,7 @@ const rocketImg=new Image();rocketImg.src='assets/firework.webp';
 const startScreen=$('start'),gameoverScreen=$('gameover'),winScreen=$('win'),hud=$('hud');
 let mode='classic',state='menu',last=0,raf=0,world=0,altitude=0,best=0;
 let player=null,sparks=[],obstacles=[],particles=[],stars=[],keys={left:false,right:false};
-let fuel=100,spawnWorld=0,obstacleWorld=260,endingTimer=0,endingReason='';
+let fuel=100,spawnWorld=0,obstacleWorld=260,endingTimer=0,endingReason='',celebrationTimer=0,celebrationBurstTimer=0;
 try{best=+(localStorage.getItem('fireworkJumpBest')||0)}catch(e){}
 let musicOn=true,sfxOn=true,audio=null,masterGain=null,musicTimer=null,musicStep=0,musicStarting=false,audioUnlocked=false;
 const notes=[392,494,587,494,440,523,659,523,392,494,587,784,659,587,523,494];
@@ -202,12 +204,30 @@ function finish(reason){
  last=performance.now();raf=requestAnimationFrame(loop);
 }
 function victory(){
- if(state!=='playing')return;state='victory';hud.hidden=true;winScreen.hidden=false;
- for(let i=0;i<12;i++)setTimeout(()=>{addParticles(rand(35,W-35),rand(70,H*.72),['#ffdc72','#ff7890','#8ce8ff','#d5a2ff'][i%4],55,7);draw()},i*170);
+ if(state!=='playing')return;
+ // Fly through the golden finish arch first; reveal the personal message after the celebration.
+ state='celebrating';celebrationTimer=3.15;celebrationBurstTimer=0;
+ hud.hidden=false;
+ player.vy=-1.8;
  sfx('win');
+ for(let i=0;i<4;i++)addParticles(55+i*100,150+rand(-25,25),['#ffdc72','#ff7890','#8ce8ff','#d5a2ff'][i],58,7);
 }
 function update(dt){
  const step=Math.min(dt/16.67,2.2);
+ if(state==='celebrating'){
+  celebrationTimer-=dt/1000;
+  celebrationBurstTimer-=dt/1000;
+  if(celebrationBurstTimer<=0 && celebrationTimer>0.45){
+   addParticles(rand(42,W-42),rand(85,330),['#ffdc72','#ff7890','#8ce8ff','#d5a2ff'][Math.floor(rand(0,4))],42,6.5);
+   celebrationBurstTimer=.48;
+  }
+  for(const p of particles){p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=p.gravity*step;p.life-=step}
+  particles=particles.filter(p=>p.life>0);
+  if(celebrationTimer<=0){
+   state='victory';hud.hidden=true;winScreen.hidden=false;draw();
+  }
+  return;
+ }
  if(state==='ending'){
   endingTimer-=dt/1000;
   for(const p of particles){p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=p.gravity*step;p.life-=step}
@@ -306,12 +326,34 @@ function drawObstacle(o){
  }
  ctx.restore();
 }
+function drawFinishLine(){
+ const y=player?player.y-112:300;
+ ctx.save();
+ // Gold-and-pink arch with a glowing 2027 banner.
+ ctx.shadowColor='#ffe27a';ctx.shadowBlur=20;
+ ctx.lineWidth=9;ctx.lineCap='round';
+ ctx.strokeStyle='#ffd66e';
+ ctx.beginPath();ctx.moveTo(62,y+105);ctx.lineTo(62,y+20);ctx.quadraticCurveTo(62,y-4,86,y-4);ctx.lineTo(334,y-4);ctx.quadraticCurveTo(358,y-4,358,y+20);ctx.lineTo(358,y+105);ctx.stroke();
+ ctx.shadowBlur=0;
+ ctx.lineWidth=5;ctx.strokeStyle='#ff7890';
+ ctx.beginPath();ctx.moveTo(74,y+105);ctx.lineTo(74,y+25);ctx.quadraticCurveTo(74,y+8,91,y+8);ctx.lineTo(329,y+8);ctx.quadraticCurveTo(346,y+8,346,y+25);ctx.lineTo(346,y+105);ctx.stroke();
+ ctx.fillStyle='#ffe08a';ctx.strokeStyle='#70456d';ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(116,y-29,188,48,12);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#43264f';ctx.font='900 23px ui-rounded,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('2027 METERS',210,y-5);
+ for(let i=0;i<9;i++){
+  const x=88+i*30,sy=y+34+Math.sin(i*1.7)*8;
+  ctx.fillStyle=i%2?'#ff7890':'#fff0a0';
+  ctx.beginPath();ctx.arc(x,sy,3.2,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
 function draw(){
  const g=ctx,grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#111b43');grad.addColorStop(.55,'#28234f');grad.addColorStop(1,'#57345c');g.fillStyle=grad;g.fillRect(0,0,W,H);
  g.fillStyle='#ffe7b1';g.globalAlpha=.13;g.beginPath();g.arc(333,112,67,0,Math.PI*2);g.fill();g.globalAlpha=1;g.fillStyle='#ffe6ad';g.beginPath();g.arc(333,112,25,0,Math.PI*2);g.fill();
  for(const s of stars){g.globalAlpha=s.alpha;g.fillStyle='#fff4c7';g.beginPath();g.arc(s.x,s.y,s.r,0,Math.PI*2);g.fill()}g.globalAlpha=1;
  for(let i=0;i<5;i++){const x=(i*113+Math.sin(world*.002+i)*20)%470-20,y=(i*157+world*.13)%850;g.fillStyle='#b7a4d8';g.globalAlpha=.10;g.beginPath();g.ellipse(x,y,48,13,0,0,Math.PI*2);g.fill()}g.globalAlpha=1;
  for(const s of sparks)if(!s.taken)drawFlame(s.x,s.y,s.r,s.phase);
+ if(state==='celebrating')drawFinishLine();
  for(const o of obstacles)drawObstacle(o);
  for(const p of particles){g.globalAlpha=Math.max(0,p.life/p.max);g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,p.r,0,Math.PI*2);g.fill()}g.globalAlpha=1;
  if(player&&(state==='playing'||state==='ending')){
@@ -327,7 +369,7 @@ function draw(){
 function loop(t){
  if(state==='menu'||state==='gameover'||state==='victory'){draw();return}
  const dt=Math.min(48,t-last);last=t;update(dt);draw();
- if(state==='playing'||state==='ending')raf=requestAnimationFrame(loop);
+ if(state==='playing'||state==='ending'||state==='celebrating')raf=requestAnimationFrame(loop);
 }
 function initStars(){stars=Array.from({length:85},()=>({x:rand(0,W),y:rand(0,H),r:rand(.5,2),alpha:rand(.25,1),speed:rand(.2,.8)}))}
 function drawMenuScene(){player={x:W/2,y:H*.57,vx:0,vy:0,tilt:0,anim:0};sparks=[];for(let i=0;i<3;i++)sparks.push({x:105+i*105,y:475+Math.sin(i)*25,r:11,phase:i,taken:false});draw();player=null}
