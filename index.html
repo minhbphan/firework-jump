@@ -99,6 +99,22 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=420,H=760,$=id=>document.getElementById(id);
+
+// ================= GAMEPLAY TUNING =================
+// Edit these values to adjust the burst-and-fall rhythm.
+// Lower FUEL_DRAIN = longer powered bursts.
+// Lower MAX_UP_SPEED = slower ascent.
+// Higher GRAVITY = quicker / stronger falls.
+// Higher SPARK_REFILL = each pickup gives a longer next burst.
+const TUNING = {
+ FUEL_DRAIN: 0.22,       // fuel percentage points drained per frame
+ SPARK_REFILL: 30,       // fuel restored by one spark (percentage points)
+ THRUST_ACCEL: 0.20,     // upward acceleration while fuel remains
+ MAX_UP_SPEED: 4.6,      // maximum upward speed in pixels per frame
+ GRAVITY: 0.30,          // downward acceleration after fuel runs out
+ MAX_FALL_SPEED: 5.8,    // maximum downward speed in pixels per frame
+ ROCKET_SCREEN_Y: 0.60   // keep rocket lower to show more of the route ahead
+};
 const rocketImg=new Image();rocketImg.src='assets/firework.webp';
 const startScreen=$('start'),gameoverScreen=$('gameover'),winScreen=$('win'),hud=$('hud');
 let mode='classic',state='menu',last=0,raf=0,world=0,altitude=0,best=0;
@@ -165,7 +181,7 @@ function reset(which){
  unlockAudio();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function collect(spark){
- if(spark.taken)return;spark.taken=true;fuel=Math.min(100,fuel+24);
+ if(spark.taken)return;spark.taken=true;fuel=Math.min(100,fuel+TUNING.SPARK_REFILL);
  addParticles(spark.x,spark.y,'#ffd66e',19,4);addParticles(spark.x,spark.y,'#ff8a9d',9,2.5);sfx('collect');
 }
 function finish(reason){
@@ -207,19 +223,21 @@ function update(dt){
  // A strong fuel burst accelerates the rocket upward; once the fuse empties,
  // gravity takes over and the rocket drops until another spark is collected.
  if(fuel>0){
-  const thrust=0.20+(fuel/100)*0.34;
-  player.vy=Math.max(-8.2,player.vy-thrust*step);
-  fuel=Math.max(0,fuel-.115*step);
+  // Powered phase: accelerate upward, but keep the climb deliberately controlled.
+  const thrust=TUNING.THRUST_ACCEL*(0.65+(fuel/100)*0.7);
+  player.vy=Math.max(-TUNING.MAX_UP_SPEED,player.vy-thrust*step);
+  fuel=Math.max(0,fuel-TUNING.FUEL_DRAIN*step);
  }else{
-  player.vy=Math.min(8.5,player.vy+.25*step);
+  // Unpowered phase: no lift. Gravity pulls the firework back down.
+  player.vy=Math.min(TUNING.MAX_FALL_SPEED,player.vy+TUNING.GRAVITY*step);
  }
  player.y+=player.vy*step;
- if(player.y<H*.56&&player.vy<0){
-  const shift=H*.56-player.y;player.y=H*.56;world+=shift;altitude=Math.floor(world*.82);
+ if(player.y<H*TUNING.ROCKET_SCREEN_Y&&player.vy<0){
+  const shift=H*TUNING.ROCKET_SCREEN_Y-player.y;player.y=H*TUNING.ROCKET_SCREEN_Y;world+=shift;altitude=Math.floor(world*.82);
   for(const s of sparks)s.y+=shift;for(const o of obstacles)o.y+=shift;
  }
  // Keep a continuous stream of collectible sparks ahead of the rocket.
- while(spawnWorld<world+H+220){spawnWorld+=rand(132,188);spawnSpark(H*.56-(spawnWorld-world));}
+ while(spawnWorld<world+H+220){spawnWorld+=rand(132,188);spawnSpark(H*TUNING.ROCKET_SCREEN_Y-(spawnWorld-world));}
  sparks=sparks.filter(s=>s.y<H+55&&!s.taken);
  for(const spark of sparks){
   spark.phase+=.06*step;spark.x+=Math.sin(spark.phase)*spark.drift;
@@ -228,7 +246,7 @@ function update(dt){
  // Obstacles enter progressively more often as altitude increases.
  while(obstacleWorld<world+H+160){
   obstacleWorld+=rand(Math.max(205,340-altitude*.025),Math.max(300,455-altitude*.02));
-  spawnObstacle(H*.56-(obstacleWorld-world));
+  spawnObstacle(H*TUNING.ROCKET_SCREEN_Y-(obstacleWorld-world));
  }
  for(const o of obstacles){
   o.x+=o.vx*step;o.phase+=.06*step;if(o.x<8||o.x+o.w>W-8)o.vx*=-1;
