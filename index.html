@@ -107,9 +107,10 @@ const W=420,H=760,$=id=>document.getElementById(id);
 // Higher GRAVITY = quicker / stronger falls.
 // Higher SPARK_REFILL = each pickup gives a longer next burst.
 const TUNING = {
- FUEL_DRAIN: 0.37,       // fuel percentage points drained per frame
- SPARK_REFILL: 10,       // fuel restored by one spark (percentage points)
- THRUST_ACCEL: 0.20,     // upward acceleration while fuel remains
+ FUEL_DRAIN: 0.22,       // fuel percentage points drained per frame
+ SPARK_REFILL: 30,       // fuel restored by one spark (percentage points)
+ THRUST_ACCEL: 0.34,     // overall upward acceleration strength
+ FUEL_THRUST_CURVE: 1.35, // higher = bigger speed difference between full and low fuel
  MAX_UP_SPEED: 4.6,      // maximum upward speed in pixels per frame
  GRAVITY: 0.30,          // downward acceleration after fuel runs out
  MAX_FALL_SPEED: 5.8,    // maximum downward speed in pixels per frame
@@ -224,7 +225,9 @@ function update(dt){
  // gravity takes over and the rocket drops until another spark is collected.
  if(fuel>0){
   // Powered phase: accelerate upward, but keep the climb deliberately controlled.
-  const thrust=TUNING.THRUST_ACCEL*(0.65+(fuel/100)*0.7);
+  const fuelRatio=fuel/100;
+  // High fuel gives a strong burst; low fuel gives much weaker acceleration.
+  const thrust=TUNING.THRUST_ACCEL*Math.pow(fuelRatio,TUNING.FUEL_THRUST_CURVE);
   player.vy=Math.max(-TUNING.MAX_UP_SPEED,player.vy-thrust*step);
   fuel=Math.max(0,fuel-TUNING.FUEL_DRAIN*step);
  }else{
