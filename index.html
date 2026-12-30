@@ -42,11 +42,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #winPanel{max-height:90%;overflow:auto}
 #winMessage{font-size:14px;line-height:1.55;color:#fff4d9;font-style:italic}
 .winCouple{display:block;width:100%;height:auto;max-height:190px;object-fit:cover;object-position:center 42%;border-radius:15px;margin:8px auto 12px;border:2px solid #ffffff38;box-shadow:0 5px 18px #090a2580}
-#touch{display:none;justify-content:space-between;margin:10px 4px 0;gap:16px}
-#touch button{width:76px;height:48px;font-size:22px;background:#2a2c59aa}
-#touch span{font-size:11px;align-self:center;color:#c6c5e8}
-@media(pointer:coarse){#touch{display:flex}}
-@media(max-height:760px){body{padding:5px}#topbar{margin-bottom:5px}#touch{margin-top:5px}#touch button{height:40px}}
+#touch{display:none;position:absolute;z-index:4;left:14px;right:14px;bottom:14px;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+#touch button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:clamp(68px,19vw,88px);height:clamp(58px,14vw,72px);font-size:28px;font-weight:900;color:#fff4d2;background:linear-gradient(180deg,#464477ed,#24264feF);border:2px solid #ffe6a277;border-radius:19px;box-shadow:0 5px 0 #11132f,0 0 18px #ffcf6240;display:grid;place-items:center}
+#touch button:active{transform:translateY(3px) scale(.97);background:#ff7890;color:#321b45;box-shadow:0 2px 0 #11132f}
+#touch span{font-size:10px;letter-spacing:.12em;font-weight:900;color:#fff1c7;text-shadow:0 2px 4px #080b25;background:#171936a8;border:1px solid #ffffff24;border-radius:99px;padding:7px 10px;pointer-events:none}
+@media(pointer:coarse),(max-width:600px){#touch{display:flex}}
+@media(max-height:760px){body{padding:5px}#topbar{margin-bottom:5px}#touch{bottom:10px}#touch button{height:56px}}
 </style>
 </head>
 <body>
@@ -59,6 +60,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     </div>
   </div>
   <div id="gameframe">
+  <div id="touch"><button id="leftBtn" type="button" aria-label="Steer left" title="Hold to steer left">◀</button><span>HOLD TO STEER</span><button id="rightBtn" type="button" aria-label="Steer right" title="Hold to steer right">▶</button></div>
     <canvas id="game" width="420" height="760" aria-label="Firework Jump game"></canvas>
     <div id="hud" hidden>
       <div class="hudbox"><div>ALTITUDE</div><div id="score">0 m</div></div>
@@ -94,7 +96,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
       </div>
     </div>
   </div>
-  <div id="touch"><button id="leftBtn" type="button">◀</button><span>STEER LEFT / RIGHT</span><button id="rightBtn" type="button">▶</button></div>
 </div>
 <script>
 (() => {
