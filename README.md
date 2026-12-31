@@ -1,12 +1,10 @@
-# Firework Jump — Mobile controls update
+# Firework Jump — Always-visible steering controls
 
-Open `index.html` in a modern browser. Keep the `assets` folder beside it.
+The left/right on-screen steering buttons are displayed on desktop as well as mobile and touch devices. They are overlaid at the bottom of the game frame during gameplay. Start and ending panels naturally cover them while those screens are active.
 
-## Mobile controls
-- Large left and right on-screen buttons are displayed on touch devices and narrow screens.
-- Press and hold either button to steer; release to stop.
-- Buttons sit inside the game frame and remain above the playfield while playing.
-- Keyboard controls (Left/Right arrows or A/D) remain available on desktop.
+- Hold ◀ to steer left.
+- Hold ▶ to steer right.
+- Release to stop.
+- Keyboard controls remain available (arrow keys or A/D).
 
-## Publish
-Upload `index.html`, `README.md`, and the complete `assets` folder to the repository root on the `main` branch.
+Keep the `assets` folder beside `index.html`.
